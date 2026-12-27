@@ -1,0 +1,122 @@
+*autocomp.txt*             Native Insert completion for Neovim 0.13+
+
+                                                                *autocomp*
+Use Neovim's LSP completion, snippets and filename completion. No external
+sources or language servers are required. Configure any servers separately.
+
+    Setup and options ................................ |autocomp-config|
+    Insert mappings .................................. |autocomp-keys|
+    Enable and disable ............................... |autocomp-toggle|
+    Troubleshooting .................................. |autocomp-conflicts|
+
+==============================================================================
+SETUP                                                     *autocomp-config*
+
+Loading the module has no side effects. To use the defaults: >lua
+    require('autocomp').setup()
+<
+                                                   *autocomp.setup()*
+Each setup({opts}) starts from these defaults. Named fields merge, lists
+replace lists. Supply only your changes. >lua
+    require('autocomp').setup({
+      enabled = true,
+      completion = {
+        autotrigger = true,
+        extra_trigger_characters =
+          'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_',
+        completeopt = { 'menuone', 'noselect', 'popup', 'fuzzy' },
+        pumborder = 'rounded',
+      },
+      snippets = true,
+      fix_include_delimiters = true,
+      keys = {
+        next = '<Tab>', previous = '<S-Tab>', confirm = '<CR>',
+        cancel = '<Esc>', cancel_or_end = '<C-e>',
+        trigger = '<C-Space>', path = '<C-f>',
+      },
+      fallback = {},
+    })
+<
+completion.autotrigger ~
+    Register existing and future completion providers with
+    |vim.lsp.completion.enable()|. Set false for manual requests only.
+completion.extra_trigger_characters ~
+    Additional characters for automatic requests. Use '' for server triggers
+    only. The server's original list is restored immediately after enablement.
+completion.completeopt, completion.pumborder ~
+    Set the global 'completeopt' and 'pumborder'. Set either field to false
+    to leave it alone. Local overrides and colorscheme highlights still apply.
+snippets ~
+    Intercept navigation keys for directional |vim.snippet.jump()|. Setting
+    false does not turn off snippet expansion or remove Neovim's own maps.
+fix_include_delimiters ~
+    On |CompleteDone| acceptance in c, cpp, objc, objcpp and cuda buffers,
+    remove a matching duplicate closing angle bracket or double quote to the
+    right of an accepted #include header. The cursor stays after the header.
+
+==============================================================================
+INSERT MAPPINGS                                             *autocomp-keys*
+
+Key          Action          Popup visible          Otherwise ~
+<Tab>        next            Highlight next         Snippet next or Tab
+<S-Tab>      previous        Highlight previous     Snippet back or S-Tab
+<CR>         confirm         Accept item or first   Normal newline
+<Esc>        cancel          Cancel and stay        Leave Insert mode
+<C-e>        cancel_or_end   Cancel and stay        End of line (<C-o>$)
+<C-Space>    trigger         Refresh LSP            Request LSP completion
+<C-f>        path            Switch to files        |i_CTRL-X_CTRL-F|
+
+Navigation changes the highlight, not the prefix. From no selection, next
+selects the first result, previous the last. Enter uses native |complete_CTRL-Y|
+so LSP edits and snippet expansion work. Escape twice to cancel and leave.
+
+Set keys to false to disable all maps, or set one action to false to leave
+its key alone. Use |key-notation|. Bindings must differ after expansion;
+<Tab> and <C-i> are the same. For example: >lua
+    require('autocomp').setup({
+      keys = { next = '<C-j>', previous = '<C-k>', cancel = false },
+      fallback = { next = '<Down>', previous = '<Up>' },
+    })
+<
+An open menu takes priority over snippet stops. Otherwise, next, previous,
+confirm, cancel and cancel_or_end accept an explicit fallback. Supply a
+nonrecursive key sequence or a function returning one. The function runs
+inside an |:map-expression|: do not change text or expand keycodes yourself.
+For example: >lua
+    require('autocomp').setup({
+      fallback = { confirm = function() return '<CR>' end },
+    })
+<
+Without an explicit fallback, chain a compatible mapping or pass through the
+bound key. The end-of-line action for cancel_or_end is intentional.
+
+==============================================================================
+TOGGLING                                                  *autocomp-toggle*
+
+                                    *autocomp.enable()* *autocomp.disable()*
+Use these functions to toggle the most recent configuration: >lua
+    require('autocomp').disable()
+    require('autocomp').enable()
+<
+setup({ enabled = false }) saves a new configuration without enabling it.
+Disabling releases owned completion registrations and restores mappings and
+options unless another owner has changed them. Servers remain attached.
+
+==============================================================================
+TROUBLESHOOTING                                        *autocomp-conflicts*
+
+Check |:verbose| imap <CR> for competing Enter bindings. Buffer-local maps
+win. Prompt buffers bypass completion actions. Only global Insert bindings
+are installed; Select-mode snippet navigation is left to Neovim.
+
+Nonrecursive string mappings and Lua expression callbacks can be chained.
+For recursive, script-local or other incompatible maps, specify a fallback
+or disable the key. Give Enter one owner: for nvim-autopairs, set map_cr to
+false in its setup or set keys.confirm to false here.
+
+Remove cmp, its sources and old native completion hooks before setup, then
+restart. See README.md for migration and rollback steps. Buffers already
+managed by another native completion owner are left to it. Use |:checkhealth|
+vim.lsp to check attached servers. Without a provider, try ./ and CTRL-F.
+
+vim:tw=78:ts=8:noet:ft=help:norl:

@@ -1,0 +1,9 @@
+autocomp	autocomp.txt	/*autocomp*
+autocomp-config	autocomp.txt	/*autocomp-config*
+autocomp-conflicts	autocomp.txt	/*autocomp-conflicts*
+autocomp-keys	autocomp.txt	/*autocomp-keys*
+autocomp-toggle	autocomp.txt	/*autocomp-toggle*
+autocomp.disable()	autocomp.txt	/*autocomp.disable()*
+autocomp.enable()	autocomp.txt	/*autocomp.enable()*
+autocomp.setup()	autocomp.txt	/*autocomp.setup()*
+autocomp.txt	autocomp.txt	/*autocomp.txt*
