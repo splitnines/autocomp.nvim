@@ -6,25 +6,7 @@ Autocomp configures Neovim’s popup, LSP completion and snippet jumps. It has n
 
 ## Install
 
-Choose one installation method. If you’re replacing nvim-cmp, read the [migration checklist](#migrating-from-nvim-cmp) first.
-
-### LazyVim
-
-Create `lua/plugins/autocomp.lua` in your Neovim configuration directory:
-
-```lua
-return {
-  { 'saghen/blink.cmp', enabled = false },
-  { 'hrsh7th/nvim-cmp', enabled = false },
-  { 'splitnines/autocomp.nvim', lazy = false, opts = {} },
-}
-```
-
-This replaces LazyVim’s completion engine, not its LSP configuration. `lazy = false` loads autocomp at startup so it can claim Enter before `mini.pairs` loads. Pair insertion still works, but Enter uses autocomp’s normal newline fallback outside the menu.
-
-Remove any explicitly enabled `coding.blink` or `coding.nvim-cmp` extra and check custom specs for direct dependencies on those engines. Restart Neovim, run `:Lazy install` if needed, then restart again. Check `:verbose imap <CR>` if Enter doesn’t accept a suggestion.
-
-### lazy.nvim without LazyVim
+### lazy.nvim
 
 Add just the autocomp spec to your plugin list and disable any competing completion engine:
 
@@ -90,17 +72,7 @@ Each setup starts from defaults. Lists replace entire lists. `keys = false` remo
 
 **Give Enter one owner.** Check `:verbose imap <CR>`. For nvim-autopairs, set `map_cr = false` in its setup, or disable autocomp’s `confirm` binding. No pairing plugin is required. Autocomp can chain ordinary nonrecursive mappings and Lua expression callbacks. If it warns that a mapping cannot safely be chained, supply an explicit fallback or disable that key. A mapping installed after setup wins, including on disable.
 
-## Migrating from nvim-cmp
-
-1. Save `init.lua` and the lockfile. Keep existing plugin checkouts until testing is complete.
-2. In one change, remove the `plugin_cmp` dependency from `plugin_lsp`, the cmp spec and sources, and `cfg('*', { capabilities = require('cmp_nvim_lsp').default_capabilities() })`. Preserve unrelated capabilities, Mason, server settings, diagnostics and formatters. Check for independent `cmp-nvim-lsp` registrations: its `InsertEnter` callback can fail without cmp.
-3. Remove old completion mappings, `LspAttach` trigger expansion, native completion enablement and the `CompleteDone` delimiter hook. Resolve competing Enter bindings. Install autocomp and call `setup()` once. No extra `vim.lsp.enable('lua_ls')` is needed.
-4. Fully restart Neovim. Sourcing `init.lua` does not unload cmp. Verify the first Insert entry, LSP suggestions and Ctrl-F before cleaning unused plugins. Never test both engines at once.
-5. **Rollback:** disable or remove autocomp, restore the saved cmp spec, sources, capabilities, mappings and lockfile together, then restart.
-
 ## Scope and testing
-
-This is not full cmp parity. Paths are manual. There are no bundled snippets, bracket pairing, custom ranking or extra completion sources. Neovim controls filtering, timing and snippet expansion. Neovim 0.13 has no public per-client completion ownership query, so autocomp leaves an already-managed native completion buffer to its existing owner. Avoid mixing native completion managers in the same buffer.
 
 Run from the repository root with no network, external server or test framework:
 
