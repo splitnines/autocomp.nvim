@@ -13,7 +13,7 @@ local defaults = {
         previous = '<S-Tab>',
         confirm = '<CR>',
         cancel = '<C-e>',
-        cancel_or_end = '<C-e>',
+        cancel_or_end = '<C-ESC>',
         trigger = '<C-Space>',
         path = '<C-f>',
     },
